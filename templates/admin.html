@@ -1,0 +1,703 @@
+{% extends "base.html" %}
+
+{% block title %}Admin{% endblock %}
+
+{% block content %}
+<div class="row mb-4 align-items-center">
+    <div class="col">
+        <h1 class="display-5 fw-bold text-primary mb-0">Admin Panel</h1>
+        <p class="text-muted mt-2">System administration and management</p>
+    </div>
+</div>
+
+<!-- Navigation Tabs -->
+<ul class="nav nav-tabs mb-4" role="tablist">
+    <li class="nav-item" role="presentation">
+        <button class="nav-link active" 
+                id="employee-tab" 
+                data-bs-toggle="tab" 
+                data-bs-target="#employee-management" 
+                type="button" 
+                role="tab">
+            <i class="fas fa-users me-2"></i>Employee Management
+        </button>
+    </li>
+    <li class="nav-item" role="presentation">
+        <button class="nav-link" 
+                id="skills-tab" 
+                data-bs-toggle="tab" 
+                data-bs-target="#skills-management" 
+                type="button" 
+                role="tab">
+            <i class="fas fa-star me-2"></i>Skills Management
+        </button>
+    </li>
+    <li class="nav-item" role="presentation">
+        <button class="nav-link" 
+                id="options-tab" 
+                data-bs-toggle="tab" 
+                data-bs-target="#options-management" 
+                type="button" 
+                role="tab">
+            <i class="fas fa-cogs me-2"></i>Options Management
+        </button>
+    </li>
+    <li class="nav-item" role="presentation">
+        <button class="nav-link" 
+                id="tools-tab" 
+                data-bs-toggle="tab" 
+                data-bs-target="#tools-management" 
+                type="button" 
+                role="tab">
+            <i class="fas fa-tools me-2"></i>Tools
+        </button>
+    </li>
+    <li class="nav-item" role="presentation">
+        <a class="nav-link" href="{{ url_for('admin_audit_log') }}">
+            <i class="fas fa-history me-2"></i>Audit Log
+        </a>
+    </li>
+</ul>
+
+<!-- Tab Content -->
+<div class="tab-content">
+    <!-- Employee Management Tab -->
+    <div class="tab-pane fade show active" id="employee-management" role="tabpanel">
+        <div class="row g-4">
+            <!-- Admin Users Management -->
+            <div class="col-12">
+                <div class="card mb-4">
+                    <div class="card-header bg-white py-3">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <h5 class="card-title mb-0">Admin Users</h5>
+                            <button type="button" 
+                                    class="btn btn-primary btn-sm" 
+                                    data-bs-toggle="modal" 
+                                    data-bs-target="#addAdminModal">
+                                <i class="fas fa-user-plus me-2"></i>Add Admin
+                            </button>
+                        </div>
+                    </div>
+                    <div class="card-body p-0">
+                        <!-- Admin users table content -->
+                        {% include '_admin_users_table.html' %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Employee Management -->
+            <div class="col-12">
+                <div class="card mb-4">
+                    <div class="card-header bg-white py-3">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <h5 class="card-title mb-0">Employee Management</h5>
+                            <a href="{{ url_for('add_employee') }}" class="btn btn-primary btn-sm">
+                                <i class="fas fa-user-plus me-2"></i>Add Employee
+                            </a>
+                        </div>
+                        <!-- Employee search form -->
+                        <div class="mt-3">
+                            <form method="GET" class="d-flex gap-2">
+                                <div class="flex-grow-1">
+                                    <div class="input-group">
+                                        <input type="text" 
+                                               class="form-control" 
+                                               placeholder="Search employees..." 
+                                               name="employee_search"
+                                               value="{{ employee_search }}">
+                                        <button class="btn btn-outline-primary" type="submit">
+                                            <i class="fas fa-search"></i>
+                                        </button>
+                                        {% if employee_search %}
+                                            <a href="{{ url_for('admin') }}" class="btn btn-outline-secondary">
+                                                <i class="fas fa-times"></i>
+                                            </a>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                    <div class="card-body p-0">
+                        <!-- Employee table content -->
+                        {% include '_employee_table.html' %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Skills Management Tab -->
+    <div class="tab-pane fade" id="skills-management" role="tabpanel">
+        <div class="card">
+            <div class="card-header bg-white py-3">
+                <div class="d-flex justify-content-between align-items-center">
+                    <h5 class="card-title mb-0">Skills Management</h5>
+                    <button type="button" class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#addSkillModal">
+                        <i class="fas fa-plus me-2"></i>Add Skill
+                    </button>
+                </div>
+                <!-- Skills search form -->
+                <div class="mt-3">
+                    <form method="GET" class="d-flex gap-2">
+                        <div class="flex-grow-1">
+                            <div class="input-group">
+                                <input type="text" 
+                                       class="form-control" 
+                                       placeholder="Search skills..." 
+                                       name="skill_search"
+                                       value="{{ skill_search }}">
+                                <button class="btn btn-outline-primary" type="submit">
+                                    <i class="fas fa-search"></i>
+                                </button>
+                                {% if skill_search %}
+                                    <a href="{{ url_for('admin') }}" class="btn btn-outline-secondary">
+                                        <i class="fas fa-times"></i>
+                                    </a>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+            <div class="card-body p-0">
+                <!-- Skills table content -->
+                {% include '_skills_table.html' %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Options Management Tab -->
+    <div class="tab-pane fade" id="options-management" role="tabpanel">
+        <div class="row g-4">
+            <!-- Projects Section -->
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-header bg-white py-3">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <h5 class="card-title mb-0">Projects</h5>
+                            <button type="button" class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#addProjectModal">
+                                <i class="fas fa-plus me-2"></i>Add Project
+                            </button>
+                        </div>
+                    </div>
+                    <div class="card-body p-0">
+                        <!-- Projects table content -->
+                        {% include '_projects_table.html' %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Levels Section -->
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-header bg-white py-3">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <h5 class="card-title mb-0">Employee Levels</h5>
+                            <button type="button" class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#addLevelModal">
+                                <i class="fas fa-plus me-2"></i>Add Level
+                            </button>
+                        </div>
+                    </div>
+                    <div class="card-body p-0">
+                        <!-- Levels table content -->
+                        {% include '_levels_table.html' %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Help Email Configuration -->
+            <div class="col-12">
+                <div class="card">
+                     <div class="card-header bg-white py-3">
+                        <h5 class="card-title mb-0">System Settings</h5>
+                    </div>
+                    <div class="card-body">
+                         <form method="POST" action="{{ url_for('admin_update_config') }}">
+                             <div class="row align-items-end">
+                                 <div class="col-md-6">
+                                     <div class="form-floating">
+                                          <input type="email" class="form-control" id="helpEmail" name="help_email" value="{{ help_email }}">
+                                          <label for="helpEmail">"Get Help" Email Address</label>
+                                     </div>
+                                 </div>
+                                 <div class="col-auto">
+                                     <button type="submit" class="btn btn-primary">
+                                          <i class="fas fa-save me-2"></i>Update Email
+                                     </button>
+                                 </div>
+                             </div>
+                         </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tools Management Tab -->
+    <div class="tab-pane fade" id="tools-management" role="tabpanel">
+        <div class="card">
+            <div class="card-header bg-white py-3">
+                <h5 class="card-title mb-0">Database Management</h5>
+            </div>
+            <div class="card-body">
+                <div class="row g-4">
+                    <div class="col-md-6">
+                        <div class="card h-100 bg-light border-0">
+                            <div class="card-body">
+                                <h5 class="card-title">
+                                    <i class="fas fa-download me-2"></i>Backup Database
+                                </h5>
+                                <p class="card-text text-muted mb-4">
+                                    Download a complete backup of the database in SQLite format.
+                                    This backup can be used to restore the system if needed.
+                                </p>
+                                <a href="{{ url_for('backup_database') }}" class="btn btn-primary">
+                                    <i class="fas fa-download me-2"></i>Download Backup
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="card h-100 bg-light border-0">
+                            <div class="card-body">
+                                <h5 class="card-title">
+                                    <i class="fas fa-upload me-2"></i>Restore Database
+                                </h5>
+                                <p class="card-text text-muted mb-4">
+                                    Restore the database from a previous backup file.
+                                    Warning: This will overwrite all current data.
+                                </p>
+                                <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#restoreDatabaseModal">
+                                    <i class="fas fa-upload me-2"></i>Restore from Backup
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modals - Moved here from _admin_modals.html -->
+
+<!-- Add Admin Modal -->
+<div class="modal fade" id="addAdminModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form method="POST" action="{{ url_for('admin_add_admin') }}">
+                <div class="modal-header">
+                    <h5 class="modal-title">Add New Admin User</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label for="addAdminName" class="form-label">Name</label>
+                        <input type="text" class="form-control" id="addAdminName" name="name" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="addAdminEmail" class="form-label">Email</label>
+                        <input type="email" class="form-control" id="addAdminEmail" name="email" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="addAdminPassword" class="form-label">Password</label>
+                        <input type="password" class="form-control" id="addAdminPassword" name="password" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="addAdminJobTitle" class="form-label">Job Title</label>
+                        <input type="text" class="form-control" id="addAdminJobTitle" name="job_title" value="Administrator" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="addAdminLevel" class="form-label">Level</label>
+                        <select class="form-select" id="addAdminLevel" name="level_id" required>
+                            {% for level in levels %}
+                                <option value="{{ level.id }}">{{ level.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                    <button type="submit" class="btn btn-primary">Add Admin</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Add Skill Modal -->
+<div class="modal fade" id="addSkillModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <form method="POST" action="{{ url_for('admin_add_skill') }}">
+                 {{ add_skill_form.hidden_tag() }}
+                <div class="modal-header">
+                    <h5 class="modal-title">Add New Skill</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    {% with form=add_skill_form %}
+                        {% include '_skill_form_fields.html' %}
+                    {% endwith %}
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                    {{ add_skill_form.submit(class='btn btn-primary') }}
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Add Project Modal -->
+<div class="modal fade" id="addProjectModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form method="POST" action="{{ url_for('admin_add_project') }}">
+                <div class="modal-header">
+                    <h5 class="modal-title">Add New Project</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label for="addProjectName" class="form-label">Project Name</label>
+                        <input type="text" class="form-control" id="addProjectName" name="name" required>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                    <button type="submit" class="btn btn-primary">Add Project</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Add Level Modal -->
+<div class="modal fade" id="addLevelModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form method="POST" action="{{ url_for('admin_add_level') }}">
+                <div class="modal-header">
+                    <h5 class="modal-title">Add New Level</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label for="addLevelName" class="form-label">Level Name</label>
+                        <input type="text" class="form-control" id="addLevelName" name="name" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="addLevelOrder" class="form-label">Order (Lower is less senior)</label>
+                        <input type="number" class="form-control" id="addLevelOrder" name="order" required>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                    <button type="submit" class="btn btn-primary">Add Level</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Edit Skill Modal (Single Instance) -->
+<div class="modal fade" id="editSkillModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <form id="editSkillForm" method="POST">
+                 {{ edit_skill_form.hidden_tag() }}
+                <div class="modal-header">
+                    <h5 class="modal-title">Edit Skill</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    {% with form=edit_skill_form %}
+                        {% include '_skill_form_fields.html' %}
+                    {% endwith %}
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                    {{ edit_skill_form.submit(class='btn btn-primary') }}
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Restore Database Modal -->
+<div class="modal fade" id="restoreDatabaseModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form method="POST" action="{{ url_for('restore_database') }}" enctype="multipart/form-data">
+                <div class="modal-header">
+                    <h5 class="modal-title text-danger"><i class="fas fa-exclamation-triangle me-2"></i>Restore Database</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <p class="text-danger fw-bold">Warning: Restoring will overwrite all current data!</p>
+                    <p>Please select a valid SQLite backup file (.db).</p>
+                    <div class="mb-3">
+                        <label for="backup_file" class="form-label">Backup File</label>
+                        <input class="form-control" type="file" id="backup_file" name="backup_file" accept=".db" required>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-danger">Restore Database</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<style>
+/* Custom styling for tabs */
+.nav-tabs {
+    border-bottom: 2px solid #dee2e6;
+    background-color: #ffffff;
+}
+
+/* Base tab styling */
+.nav-tabs .nav-link {
+    border: none;
+    padding: 1rem 1.5rem;
+    font-weight: 600;
+    font-size: 1.1rem;
+    transition: all 0.2s ease;
+    position: relative;
+    background-color: #ffffff;
+    color: #495057 !important;
+}
+
+/* Individual tab styling */
+#employee-tab, #skills-tab, #options-tab, #tools-tab {
+    color: #495057 !important;
+    text-shadow: 0 0 1px rgba(0,0,0,0.1);
+}
+
+/* Hover and active states */
+.nav-tabs .nav-link:hover {
+    color: #dc3545 !important;
+    border: none;
+    background: #f8f9fa;
+}
+
+.nav-tabs .nav-link.active {
+    color: #dc3545 !important;
+    border: none;
+    background: #ffffff;
+    box-shadow: none;
+    font-weight: 700;
+}
+
+.nav-tabs .nav-link.active::after {
+    content: '';
+    position: absolute;
+    bottom: -2px;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background-color: #dc3545;
+}
+
+/* Make the icons more visible */
+.nav-tabs .nav-link i {
+    opacity: 0.9;
+    margin-right: 0.5rem;
+}
+
+.nav-tabs .nav-link.active i {
+    opacity: 1;
+}
+
+/* Card styling - light theme */
+.card {
+    margin-bottom: 1.5rem;
+    box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
+    background-color: #ffffff;
+    border: 1px solid rgba(0, 0, 0, 0.125);
+}
+
+.tab-pane {
+    padding: 1.5rem 0;
+}
+
+/* Text styling for light theme */
+.card-title {
+    color: #212529;
+    font-weight: 600;
+}
+
+.text-muted {
+    color: #6c757d !important;
+}
+
+/* Card header styling */
+.card-header {
+    background-color: #ffffff !important;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.125);
+}
+
+/* Table styling for light theme */
+.table {
+    color: #212529;
+}
+
+.table-light {
+    background-color: #f8f9fa;
+    color: #212529;
+}
+
+.table-hover tbody tr:hover {
+    background-color: rgba(0, 0, 0, 0.075);
+}
+
+/* Database management cards specific styling */
+#tools-management .card.bg-light {
+    background-color: #f8f9fa !important;
+}
+
+#tools-management .card-title {
+    color: #212529;
+    margin-bottom: 1rem;
+}
+
+#tools-management .card-text {
+    color: #6c757d !important;
+}
+
+.form-floating > label {
+    padding-left: 1.25rem;
+}
+.form-floating > .form-control,
+.form-floating > .form-select {
+    height: calc(3.5rem + 2px);
+    line-height: 1.25;
+}
+.form-floating > .form-control:focus ~ label,
+.form-floating > .form-control:not(:placeholder-shown) ~ label,
+.form-floating > .form-select ~ label {
+    transform: scale(.85) translateY(-1rem) translateX(.15rem);
+}
+
+/* Ensure modal buttons are spaced */
+.modal-footer button {
+    margin-left: 0.5rem;
+}
+
+/* Style adjustments for table action buttons */
+.table .btn-sm {
+    padding: 0.25rem 0.5rem;
+    font-size: 0.875rem;
+}
+
+.table .btn-group > .btn {
+    margin-right: 0.25rem;
+}
+
+.table .btn-group > .btn:last-child {
+    margin-right: 0;
+}
+
+/* Style for disabled table rows */
+.table tbody tr.disabled-row {
+    opacity: 0.6;
+    background-color: #f8f9fa; /* Light grey background */
+}
+
+.table tbody tr.disabled-row td {
+    font-style: italic;
+    color: #6c757d !important;
+}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', (event) => {
+    // Tab persistence
+    const triggerTabList = [].slice.call(document.querySelectorAll('#myTab button'))
+    triggerTabList.forEach((triggerEl) => {
+        const tabTrigger = new bootstrap.Tab(triggerEl)
+
+        triggerEl.addEventListener('click', (event) => {
+            event.preventDefault()
+            localStorage.setItem('activeTab', triggerEl.getAttribute('href'))
+            tabTrigger.show()
+        })
+    })
+    const activeTab = localStorage.getItem('activeTab')
+    if (activeTab) {
+        const someTabTriggerEl = document.querySelector(`button[href="${activeTab}"]`)
+        const tab = new bootstrap.Tab(someTabTriggerEl)
+        tab.show()
+    } else {
+        // Optional: Show first tab by default if none is stored
+        const firstTab = document.querySelector('#myTab button:first-child');
+        if (firstTab) {
+            const tab = new bootstrap.Tab(firstTab);
+            tab.show();
+        }
+    }
+});
+</script>
+
+<!-- Script to populate Edit Skill modal -->
+<script>
+function editSkill(id, name, description, requiresTraining, expiryMonths, trainingDetails, trainingCategory) {
+    const form = document.getElementById('editSkillForm');
+    form.action = `/admin/skill/edit/${id}`; // Set form action dynamically
+
+    // Populate fields using WTForms IDs (typically field name)
+    form.elements['name'].value = name;
+    form.elements['description'].value = description || '';
+    form.elements['training_category'].value = trainingCategory || '';
+    form.elements['requires_training'].checked = requiresTraining;
+    form.elements['training_expiry_months'].value = requiresTraining ? (expiryMonths || '') : '';
+    form.elements['training_details'].value = requiresTraining ? (trainingDetails || '') : '';
+
+    // Get checkbox and details section *within this specific form*
+    const checkbox = form.elements['requires_training'];
+    const detailsSection = form.querySelector('.training-details-section'); 
+
+    if (checkbox && detailsSection) {
+        // Function to update display
+        const updateDisplay = () => {
+            detailsSection.style.display = checkbox.checked ? 'block' : 'none';
+        };
+
+        // Remove any previous listener to avoid duplicates (optional but good practice)
+        checkbox.removeEventListener('change', updateDisplay); 
+        
+        // Add the listener for this modal instance
+        checkbox.addEventListener('change', updateDisplay);
+
+        // Set initial display state
+        updateDisplay(); 
+    }
+}
+</script>
+
+<!-- Script for Add Skill modal toggle -->
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const addModal = document.getElementById('addSkillModal');
+    if (addModal) {
+        const checkbox = addModal.querySelector('input[name="requires_training"]');
+        // Find the specific section within the Add Modal
+        const detailsSection = addModal.querySelector('.training-details-section'); 
+
+        if (checkbox && detailsSection) {
+            const updateAddDisplay = () => {
+                detailsSection.style.display = checkbox.checked ? 'block' : 'none';
+            };
+
+            checkbox.addEventListener('change', updateAddDisplay);
+            // Set initial state for Add modal on load
+            updateAddDisplay(); 
+        }
+    }
+});
+</script>
+
+{% endblock %} 
